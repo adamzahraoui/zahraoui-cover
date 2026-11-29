@@ -44,7 +44,7 @@ export async function createApp(database: PrismaClient, config: Config) {
     response.set('Cache-Control', 'no-store')
     next()
   })
-  app.use('/api', sameOrigin(config.PUBLIC_ORIGIN))
+  app.use('/api', sameOrigin(config.PUBLIC_ORIGIN, config.STAGING_MODE && config.PUBLIC_ORIGIN.startsWith('https://')))
   app.use('/api', express.json({ limit: '32kb', strict: true, inflate: false }))
 
   const liveness: RequestHandler = (_request, response) => {

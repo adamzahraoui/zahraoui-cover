@@ -61,11 +61,15 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
   if (config.NODE_ENV === 'production' && !config.PUBLIC_ORIGIN.startsWith('https://')) {
     throw new Error('PUBLIC_ORIGIN requires HTTPS in production')
   }
-  if (config.STAGING_MODE && (config.NODE_ENV !== 'test' || config.PUBLIC_INDEXING_ENABLED ||
-    !/^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(config.PUBLIC_ORIGIN) ||
-    config.SMTP_MODE !== 'local' || config.SMTP_HOST !== 'mailpit' || config.SMTP_PORT !== 1025 ||
-    !config.SMTP_FROM?.endsWith('.invalid') || config.SMTP_USER || config.SMTP_PASSWORD)) {
-    throw new Error('Staging requires test mode, loopback web access, disabled indexing and the isolated Mailpit sink')
+  if (config.STAGING_MODE) {
+    const loopback = /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(config.PUBLIC_ORIGIN)
+    const https = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?$/.test(config.PUBLIC_ORIGIN)
+    if (config.NODE_ENV !== 'test' || config.PUBLIC_INDEXING_ENABLED ||
+      !(loopback || (https && config.TRUST_PROXY_HOPS === 1)) ||
+      config.SMTP_MODE !== 'local' || config.SMTP_HOST !== 'mailpit' || config.SMTP_PORT !== 1025 ||
+      !config.SMTP_FROM?.endsWith('.invalid') || config.SMTP_USER || config.SMTP_PASSWORD) {
+      throw new Error('Staging requires test mode, loopback or one explicit HTTPS origin behind Nginx, disabled indexing and the isolated Mailpit sink')
+    }
   }
   if (config.SMTP_MODE === 'local' && (
     config.NODE_ENV === 'production' || (!config.STAGING_MODE && !['127.0.0.1', '::1', 'localhost'].includes(config.SMTP_HOST ?? ''))

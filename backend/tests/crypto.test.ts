@@ -63,10 +63,15 @@ test('staging mail is restricted to the isolated Mailpit sink', () => {
     SMTP_MODE: 'local', SMTP_HOST: 'mailpit', SMTP_PORT: '1025', SMTP_FROM: 'stage@example.invalid',
   }
   assert.equal(localMail(loadConfig(env)), true)
+  const https = { PUBLIC_ORIGIN: 'https://demo.example.invalid', TRUST_PROXY_HOPS: '1' }
+  assert.equal(localMail(loadConfig({ ...env, ...https })), true)
   for (const settings of [
     { SMTP_HOST: 'smtp.example.invalid' }, { SMTP_MODE: 'starttls' }, { SMTP_PORT: '2525' },
     { SMTP_FROM: 'stage@example.org' }, { SMTP_USER: 'user', SMTP_PASSWORD: 'password' },
     { PUBLIC_ORIGIN: 'http://example.invalid' }, { PUBLIC_INDEXING_ENABLED: 'true' },
+    { PUBLIC_ORIGIN: https.PUBLIC_ORIGIN }, { ...https, TRUST_PROXY_HOPS: '2' },
+    { ...https, PUBLIC_ORIGIN: 'https://*.example.invalid' },
+    { ...https, SMTP_HOST: '127.0.0.1' },
     { NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://example.invalid' },
   ]) assert.throws(() => loadConfig({ ...env, ...settings }), /Staging requires/)
   assert.throws(() => loadConfig({ ...env, STAGING_MODE: 'false' }), /loopback outside production/)

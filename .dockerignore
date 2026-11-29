@@ -21,6 +21,7 @@
 !docker/
 !docker/staging/
 !docker/staging/nginx.conf
+!docker/staging/staging-origin.conf.template
 !docker/staging/worker-health.mjs
 !docker/staging/check-documents.mjs
 **/.env

@@ -54,6 +54,7 @@ FROM nginx/nginx-unprivileged:1.30.8-alpine@sha256:637c35e46af7bc0dd3d3bcf7162e0
 USER root
 RUN apk upgrade --no-cache
 COPY docker/staging/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/staging/staging-origin.conf.template /etc/nginx/templates/staging-origin.conf.template
 COPY --from=frontend-build /build/frontend/dist/assets /srv/frontend/assets
 USER 101
 

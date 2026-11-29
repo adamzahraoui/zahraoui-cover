@@ -1,6 +1,6 @@
 # 38 — Controlled staging deployment
 
-This stack is for local or privately tunneled staging with synthetic records. The production frontend build is used. The API and worker use a restricted test environment with an internal SMTP sink. Regular local development remains governed by [docker-compose.yml](../docker-compose.yml) and the [backend setup](../backend/README.md).
+This stack is for local staging and explicitly configured, synthetic-data HTTPS demonstrations. The API and worker use a restricted test environment with an internal SMTP sink. The frontend runs the production build. Regular local development uses [docker-compose.yml](../docker-compose.yml) and the [backend setup](../backend/README.md).
 
 ## Prerequisites and setup
 
@@ -19,9 +19,15 @@ docker compose --env-file .env.staging -f compose.staging.yml up -d --wait
 docker compose --env-file .env.staging -f compose.staging.yml ps -a
 ```
 
-Use [http://127.0.0.1:8088/](http://127.0.0.1:8088/). Change `STAGING_PORT` when a different local port is required. Verify that Nginx, API, worker, PostgreSQL and Mailpit are healthy. The migration container should show `Exited (0)`. Only the reverse proxy publishes a host port, bound to 127.0.0.1. Access requires a trusted local account or an authenticated tunnel to the host. The stack uses HTTP on that loopback connection.
+Use [http://127.0.0.1:8088/](http://127.0.0.1:8088/). Change `STAGING_PORT` when a different local port is required. Verify that Nginx, API, worker, PostgreSQL and Mailpit are healthy. The migration container should show `Exited (0)`. Only the reverse proxy publishes a host port, bound to 127.0.0.1. The stack uses HTTP on that loopback connection.
 
 Use the [runbook](40-OPERATIONS-RUNBOOK.md) to create the first administrator. Configure or create synthetic catalog entries in the admin UI before testing public intake. A clean database starts without business records.
+
+## Temporary HTTPS demonstration
+
+Start the authorized tunnel to the existing loopback Nginx port. Copy its current HTTPS origin into `STAGING_PUBLIC_ORIGIN` in the private `.env.staging`. Enter a single exact origin, without a path, wildcard or trailing slash. For example, use `https://demo.example.invalid` as the shape of the setting and substitute the assigned hostname. Recreate the proxy, API and worker using the [runbook commands](40-OPERATIONS-RUNBOOK.md#https-demonstration-with-cloudflare-tunnel). Use the tunnel URL for sign-in, password setup and recovery while HTTPS mode is enabled. Leave the setting empty to return to the default loopback origin.
+
+Cloudflare terminates TLS and connects to loopback Nginx over HTTP. Nginx normalizes the HTTPS indication for the configured host and replaces forwarded client address headers with the immediate peer. An HTTPS demo uses the `__Host-zc_session` cookie with `Secure`, `HttpOnly` and `SameSite=Lax`. API writes still require the exact browser origin and, for protected mutations, a valid session and CSRF token. PostgreSQL, Mailpit and the private document volume retain their existing isolation. Quick Tunnel hostnames can change whenever the process restarts. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) · [Cloudflare HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/)
 
 ## Future VPS and HTTPS
 
@@ -29,7 +35,7 @@ A starting budget for low-traffic staging is 4 vCPUs, 8 GiB RAM and 40 GiB SSD, 
 
 For a future HTTPS topology, provision a certificate for the approved hostname and terminate TLS at an authorized Nginx ingress. Restrict access in the firewall and at the ingress. Redirect HTTP to HTTPS after certificate verification, verify HSTS and secure session cookies and set the exact HTTPS `PUBLIC_ORIGIN`. Forward only normalized headers from the trusted hop. Review `TRUST_PROXY_HOPS` against the real chain before accepting traffic. Protect health endpoints and preserve the upstream response status and cache headers. This Compose file is specifically the loopback test stack. A VPS production release requires a separate reviewed configuration and the [production approvals](34-PRODUCTION-READINESS.md).
 
-A future ingress configuration can start from this server block after substituting approved values and reviewing the hop settings. Use it with a separately configured HTTPS application environment. The current loopback staging mode rejects a public origin.
+A future ingress configuration can start from this server block after substituting approved values and reviewing the hop settings. Use it with a separately configured HTTPS application environment.
 
 ```nginx
 server {

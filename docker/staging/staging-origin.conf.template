@@ -1,0 +1,7 @@
+# Only the configured authority can carry the tunnel's HTTPS indication.
+# Accept the exact value "https"; never pass through a header or a chain.
+set $staging_forwarded_proto $scheme;
+set $staging_received_origin "$http_x_forwarded_proto://$http_host";
+if ($staging_received_origin = "${STAGING_PUBLIC_ORIGIN}") {
+    set $staging_forwarded_proto $http_x_forwarded_proto;
+}

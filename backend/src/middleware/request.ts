@@ -22,7 +22,8 @@ export const trackRequest: RequestHandler = (request, response, next) => {
   next()
 }
 
-export function sameOrigin(origin: string): RequestHandler {
+export function sameOrigin(origin: string, requireHttpsProxy = false): RequestHandler {
+  const expectedHost = requireHttpsProxy ? new URL(origin).host : undefined
   return (request, _response, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) { next(); return }
     const browserOrigin = request.get('Origin')
@@ -31,7 +32,9 @@ export function sameOrigin(origin: string): RequestHandler {
       try { allowed = new URL(request.get('Referer') ?? '').origin === origin }
       catch { allowed = false }
     }
-    if (!allowed) throw new ApiError(403, 'CSRF_FAILED', 'Origine de la requête non autorisée.')
+    if (!allowed || (expectedHost && (!request.secure || request.get('Host')?.toLowerCase() !== expectedHost))) {
+      throw new ApiError(403, 'CSRF_FAILED', 'Origine de la requête non autorisée.')
+    }
     next()
   }
 }

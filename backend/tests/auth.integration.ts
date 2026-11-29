@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import type { AddressInfo } from 'node:net'
 import { createServer } from 'node:net'
+import { request as httpRequest } from 'node:http'
 import { once } from 'node:events'
 import { after, before, test } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
@@ -37,6 +38,22 @@ async function listen(client: PrismaClient, settings: Config) {
       method: 'POST',
       headers: { Origin: settings.PUBLIC_ORIGIN, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    // Fetch replaces Host with the connection authority. This test client models Nginx's upstream request.
+    proxyPost: (path: string, body: unknown, headers: Record<string, string>) => new Promise<Response>((resolve, reject) => {
+      const request = httpRequest(origin + path, { method: 'POST', headers: {
+        Origin: settings.PUBLIC_ORIGIN, 'Content-Type': 'application/json', ...headers,
+      } }, response => {
+        const responseHeaders = new Headers()
+        for (const [name, values] of Object.entries(response.headersDistinct)) {
+          for (const value of values ?? []) responseHeaders.append(name, value)
+        }
+        let content = ''
+        response.setEncoding('utf8').on('data', chunk => { content += chunk }).on('end', () => {
+          resolve(new Response(response.statusCode === 204 ? null : content, { status: response.statusCode, headers: responseHeaders }))
+        }).on('error', reject)
+      })
+      request.on('error', reject).end(JSON.stringify(body))
     }),
     close: () => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   }
@@ -105,6 +122,38 @@ test('strict JSON validation, request size limits and CORS/Origin checks', async
   const crossOrigin = await app.post('/api/auth/login', {}, { Origin: 'https://other.example.invalid' })
   assert.equal(crossOrigin.headers.get('access-control-allow-origin'), null)
   await code(crossOrigin, 403, 'CSRF_FAILED')
+})
+
+test('HTTPS staging accepts only its configured origin and trusted proxy transport', async () => {
+  const origin = 'https://demo.example.invalid'
+  const host = { Host: 'demo.example.invalid' }
+  const secure = { ...host, 'X-Forwarded-Proto': 'https' }
+  const staged = await listen(database, {
+    ...config, STAGING_MODE: true, PUBLIC_ORIGIN: origin, TRUST_PROXY_HOPS: 1,
+  })
+  try {
+    const { staff, password } = await account()
+    const credentials = { email: staff.email, password }
+    await code(await staged.proxyPost('/api/auth/login', credentials, host), 403, 'CSRF_FAILED')
+    await code(await staged.proxyPost('/api/auth/login', credentials, { ...secure, Host: 'other.example.invalid' }), 403, 'CSRF_FAILED')
+    await code(await staged.proxyPost('/api/auth/login', credentials, { ...secure, Origin: 'https://other.example.invalid' }), 403, 'CSRF_FAILED')
+    const signedIn = await staged.proxyPost('/api/auth/login', credentials, secure)
+    assert.equal(signedIn.status, 200)
+    const cookie = signedIn.headers.get('set-cookie') ?? ''
+    assert.match(cookie, /^__Host-zc_session=/)
+    assert.match(cookie, /; Secure/)
+    assert.match(cookie, /; HttpOnly/)
+    assert.match(cookie, /; SameSite=Lax/)
+    const payload = await signedIn.json() as { data: AuthData }
+    const auth = { ...secure, Cookie: cookie.split(';')[0] }
+    assert.equal((await staged.get('/api/admin/access', auth.Cookie)).status, 200)
+    await code(await staged.proxyPost('/api/auth/logout', {}, auth), 403, 'CSRF_FAILED')
+    const logout = await staged.proxyPost('/api/auth/logout', {}, { ...auth, 'X-CSRF-Token': payload.data.csrfToken })
+    assert.equal(logout.status, 204)
+    await code(await staged.get('/api/admin/access', auth.Cookie), 401, 'UNAUTHENTICATED')
+  } finally {
+    await staged.close()
+  }
 })
 
 test('generic login failure, cookie rotation, server-side storage, RBAC, CSRF and logout', async () => {

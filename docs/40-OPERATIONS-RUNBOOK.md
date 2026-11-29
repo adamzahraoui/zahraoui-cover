@@ -31,13 +31,35 @@ Create the first administrator after startup. At the prompt, use a synthetic add
 "${stage[@]}" exec -T worker node -e "fetch('http://mailpit:8025/api/v1/messages').then(r=>r.json()).then(d=>console.table(d.messages.map(m=>({ID:m.ID,Subject:m.Subject}))))"
 ```
 
-To read that synthetic message privately, substitute its ID in the following command. Open the setup URL in the same loopback browser origin. The link is single-use and expires after 30 minutes. Keep it out of shared logs or chat.
+To read that synthetic message privately, substitute its ID in the following command. Open the setup URL at the configured browser origin. The link is single-use and expires after 30 minutes. Keep it out of shared logs or chat.
 
 ```bash
 "${stage[@]}" exec -T worker node -e "fetch('http://mailpit:8025/api/v1/message/' + process.argv[1]).then(r=>r.json()).then(m=>console.log(m.Text))" MAIL_ID
 ```
 
 Run or restart only the worker with `"${stage[@]}" up -d worker` or `"${stage[@]}" restart worker`. Mailpit listings are available to Docker operators through this internal worker connection.
+
+## HTTPS demonstration with Cloudflare Tunnel
+
+Use a synthetic-data staging instance and separate demonstration staff accounts. A Quick Tunnel may be reachable by anyone with its address. If access must be restricted, use an access policy at Cloudflare and share only with authorized participants. Never publish Mailpit, PostgreSQL or the private document volume. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8088
+```
+
+Leave `cloudflared` running. In `.env.staging`, set `STAGING_PUBLIC_ORIGIN` to the exact origin printed by the current process. Set it to a value like `https://your-assigned-host.trycloudflare.com`, without `/admin/login` or a trailing slash. Then use Bash from the repository root.
+
+```bash
+stage=(docker compose --env-file .env.staging -f compose.staging.yml)
+"${stage[@]}" config --quiet
+"${stage[@]}" build backend proxy
+"${stage[@]}" up -d --wait --wait-timeout 120 backend worker proxy
+"${stage[@]}" ps -a
+```
+
+Open `/admin/login` on the HTTPS origin. Verify sign-in, refresh and sign-out. Request new setup or reset links after switching origins. A `403 CSRF_FAILED` at login means the browser origin or proxy transport does not match the active HTTPS setting. A `401 INVALID_CREDENTIALS` comes from credential checking. Source-based rate limits can be shared by visitors behind the same connector because the proxy uses the immediate peer address. Account-based limits still apply.
+
+When the demo ends, stop the tunnel, clear `STAGING_PUBLIC_ORIGIN` and rerun the `up` command from this section. The local origin resumes and both named volumes are retained. Reconfigure the origin if a restarted Quick Tunnel assigns a new hostname.
 
 ## Snapshot and isolated restore
 

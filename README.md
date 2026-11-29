@@ -300,7 +300,7 @@ Les trois workflows GitHub Actions valident les builds et les tests, effectuent 
 | Staging Docker | Pile complète sur boucle locale avec des données fictives, indexation désactivée et courriels captés par Mailpit. |
 | Production future | Infrastructure à approuver avec HTTPS, réseaux privés, secrets gérés, stockage chiffré, sauvegardes, supervision et courriels transactionnels. |
 
-**Démonstration temporaire.** Un Quick Tunnel Cloudflare crée une adresse Internet temporaire. Toute personne ayant l’URL peut accéder au service exposé. Réservez cette option à un aperçu statique composé des captures fictives, avec autorisation de partage. Laissez l’application de staging, l’administration, l’API et Mailpit sur leurs accès privés. Arrêtez les deux processus à la fin de la démonstration. [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+**Démonstration temporaire.** Un Quick Tunnel Cloudflare crée une adresse Internet temporaire. Toute personne ayant l’URL peut accéder au service exposé en l’absence d’une politique d’accès. Pour une démonstration interactive avec des données fictives, configurez l’origine HTTPS exacte et utilisez des comptes dédiés. Pour montrer uniquement l’interface, servez les captures statiques avec les commandes ci-dessous. Arrêtez le tunnel à la fin de la démonstration. [Procédure interactive](docs/40-OPERATIONS-RUNBOOK.md#https-demonstration-with-cloudflare-tunnel) · [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
 ```bash
 # Terminal 1, depuis la racine
