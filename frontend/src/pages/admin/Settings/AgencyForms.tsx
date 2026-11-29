@@ -80,7 +80,7 @@ export function CompanyForm({ settings, csrf, saved }: Props) {
     </section>
     <section className="grid gap-2 border-t border-line pt-4">
       <h2 className="text-lg font-semibold">Identité visuelle</h2>
-      <p className="text-sm text-muted">{settings.logoUrl ? 'Le logo approuvé est disponible.' : 'Le fichier du logo officiel reste à fournir. Le nom de l’agence reste affiché.'}</p>
+      <p className="text-sm text-muted">{settings.logoUrl ? 'Le logo approuvé est disponible.' : 'Le site affiche le monogramme de la maquette. Le fichier maître du logo officiel reste à valider.'}</p>
     </section>
     <label className="flex items-start gap-2 text-sm"><input className="mt-1 accent-primary" type="checkbox" required name="approved" /> Je confirme la publication des informations approuvées ci-dessus.</label>
     {edit.dirty && <p className="text-sm text-muted">Des modifications restent à enregistrer.</p>}

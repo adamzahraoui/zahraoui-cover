@@ -56,6 +56,7 @@ export function Header({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       <Dialog title="Navigation" dialogRef={mobileNav}>
+        <div className="mb-3"><Brand onNavigate={() => mobileNav.current?.close()} /></div>
         <nav aria-label="Navigation mobile" className="grid">
           {[...publicNavigation, { to: '/assistance', label: 'Assistance' }, { to: '/faq', label: 'FAQ' }, { to: '/devis', label: 'Demander un devis' }].map(({ to, label }) => (
             <NavLink end={to === '/'} to={to} key={to} onClick={() => mobileNav.current?.close()} className="rounded border-b border-line p-3 font-medium text-primary aria-[current=page]:bg-primary-tint">{label}</NavLink>

@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { ApiError, api } from '../../services/api'
+import { Brand } from '../public/Brand'
 import { Dialog } from '../ui/Dialog'
 import { ErrorState } from '../ui/States'
 import { AdminNavigation } from './AdminSidebar'
@@ -51,7 +52,10 @@ export function AdminTopbar({ sidebarOpen, onToggle }: { sidebarOpen: boolean; o
       </header>
       {error && <div className="px-4 pt-3 sm:px-6"><ErrorState>{error}</ErrorState></div>}
       <Dialog title="Administration" dialogRef={menu}>
-        <div className="rounded bg-primary p-2 text-white"><AdminNavigation onNavigate={() => menu.current?.close()} /></div>
+        <div className="rounded bg-primary p-2 text-white">
+          <div className="mb-3 px-3"><Brand to="/admin/dashboard" light onNavigate={() => menu.current?.close()} /></div>
+          <AdminNavigation onNavigate={() => menu.current?.close()} />
+        </div>
       </Dialog>
       <Dialog title="Changer le mot de passe" dialogRef={passwordDialog}>
         <ChangePasswordForm key={passwordFormKey} />

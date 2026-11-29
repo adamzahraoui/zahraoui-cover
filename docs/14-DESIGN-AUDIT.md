@@ -110,3 +110,37 @@ All 73 HTML documents include a viewport declaration. The only custom script blo
 4. Confirm hosting, privacy process, internal workflows and SMTP destinations before staging with production-like personal data.
 
 Original ZIP verified SHA-256: 57386b5bd70c503e335e8c9752081d749d4ea3d5b925c498b6d16fe671d63583.
+
+## Stitch asset recovery and frontend integration
+
+A follow-up inspection enumerated the complete archive and read all 73 HTML files, both handoff Markdown files, all 48 embedded style blocks and the PNG. The ZIP contains one local image file, the 1131 × 1600 px composite brand board at `image_ca7443.png/screen.png`. It also contains 65 inline SVGs, all variants of the same two-path ZC monogram, and 30 image references to nine distinct remote URLs. The archive has no standalone CSS files, local photography, Base64 image payloads or CSS image URLs.
+
+### Recovered logo variants
+
+| Local file | Stitch source | Use |
+| --- | --- | --- |
+| `frontend/src/assets/logos/logo.svg` | Two-color SVG from the desktop homepage | Public header, mobile navigation and staff authentication pages |
+| `frontend/src/assets/logos/logo-white.svg` | White SVG from the desktop homepage footer | Public footer, admin sidebar and mobile admin navigation |
+| `frontend/src/assets/logos/logo-icon.svg` | Two-color SVG from the mobile homepage | Browser favicon |
+
+All three preserve the supplied path geometry, view box and fills. The Vite build emits them as same-origin SVG files so they load under the current Content Security Policy. The vectors are the web monogram from the prototypes. The PNG shows a composite presentation of the agency’s other lockups and typography. Its handshake panel has the logo and lettering baked into the pixels, so it offers no clean photo source. The PNG metadata contains a 120 × 160 JPEG thumbnail of the same full board. There is no standalone approved master file for those lockups, and the artwork on the board has different geometry from the inline marks.
+
+### Photography availability
+
+| Destination | References in the prototypes |
+| --- | --- |
+| `images/home/` | Adviser hero, family story and business story |
+| `images/insurance/` | Automobile, health, two housing images, travel and dedicated professional detail. The catalog reuses the family, business and adviser imagery for several cards. The liability detail reuses the adviser photo. |
+| `images/individuals/` | Family editorial image |
+| `images/professionals/` | Business editorial image |
+| `images/about/` | Adviser editorial image |
+
+Unauthenticated GET requests followed redirects for all nine URLs using both a command-line and browser user agent. Every request ended at a Google Accounts sign-in HTML page with HTTP 200. None provided decodable photo bytes or an asset-specific rights record. The handoff describes generated photography, and Google's terms distinguish generated content from other hosted content. The URL alone does not establish the provenance or approval of each photo. Request the original exports and owner confirmation before placing web-optimized copies in these folders. The existing media panels are still in use. [Google terms](https://policies.google.com/terms/) · [Stitch's listed terms](https://policies.google.com/terms/service-specific)
+
+The admin readiness indicator still requires an approved logo from the agency settings allowlist and public-approval workflow. The frontend monogram and favicon do not set that state. The quote PDF renderer still uses its existing issuance snapshot and text branding. Embedding a logo requires confirmation of the master artwork, approval for quote use and a way to freeze the approved version for new documents. Existing PDFs retain their stored bytes.
+
+### Integration verification
+
+Frontend and backend TypeScript, ESLint and production builds passed. Chromium checked the header, footer and favicon on 11 public routes and checked sign-in and authenticated admin navigation at 390, 768, 1024 and 1440 px with a temporary test database. No page errors, CSP violations, failed image requests or horizontal overflow were detected on these routes. All 13 focused issued-quote and agency integration tests passed, including verification that historical PDF bytes are preserved after settings changes.
+
+All five Docker staging images rebuilt successfully. The migration container completed with exit code 0 and the five running services reported healthy. Chromium verified five public routes, the public logos and favicon, and the admin sign-in page at 390 and 1440 px on the loopback staging URL `http://127.0.0.1:8088/`.

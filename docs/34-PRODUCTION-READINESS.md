@@ -36,7 +36,7 @@ B15A provides a [dedicated Compose stack for controlled staging](38-STAGING-DEPL
 
 | Approval or evidence | Required before live release |
 | --- | --- |
-| Official standalone logo and approved photography | Obtain approved assets and usage rights. Current typography and generic artwork are interim. |
+| Official master logo and approved photography | Staging displays the original Stitch SVG monogram. Approve the master logo for publication and quote documents. Obtain the original photo exports or approved replacements with usage rights. [Asset recovery and rights review](14-DESIGN-AUDIT.md#stitch-asset-recovery-and-frontend-integration) |
 | Official contact and registration information | Confirm public phone, assistance details, address, email, hours and the applicable regulatory or registration identifiers. |
 | Insurance descriptions and partners | Approve descriptions and verify relationships and categories before publishing. |
 | Legal notices, privacy, cookies and quote wording | Obtain business and qualified legal approval. Leave indexing disabled pending approved publication. |
