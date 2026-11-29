@@ -2,6 +2,7 @@ import { ChevronDown, Headset, Phone } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCompany } from '../../config/CompanyProvider'
+import type { PublicImage } from '../../data/publicImages'
 import { ActionLink } from '../ui/Button'
 import { Breadcrumb } from '../ui/Breadcrumb'
 
@@ -17,12 +18,15 @@ export function PageHeading({ title, description }: { title: string; description
   )
 }
 
-export function MediaPlaceholder({ icon: Icon, className = '' }: { icon: LucideIcon; className?: string }) {
+export function PublicPhoto({ image: { src, alt, position = '' }, className, loading = 'eager', priority }: {
+  image: PublicImage
+  className: string
+  loading?: 'eager' | 'lazy'
+  priority?: 'high'
+}) {
   return (
-    <div className={`grid min-h-36 place-items-center overflow-hidden rounded-md border border-line bg-surface-tint ${className}`} aria-hidden="true">
-      <span className="grid size-23 place-items-center rounded-full border border-white bg-white/65 sm:size-28">
-        <Icon className="size-11 text-soft-blue sm:size-14" strokeWidth={1.2} />
-      </span>
+    <div className={`relative min-h-36 overflow-hidden rounded-md border border-line bg-surface-tint ${className}`}>
+      <img src={src} alt={alt} className={`absolute inset-0 size-full object-cover ${position}`} loading={loading} decoding="async" fetchPriority={priority} />
     </div>
   )
 }

@@ -1,12 +1,12 @@
 import { useCallback } from 'react'
 import { FileText, Headset, ShieldCheck, Users } from 'lucide-react'
-import { ActionBand, Accordion, ContentCard, MediaPlaceholder } from './PublicSections'
+import { ActionBand, Accordion, ContentCard, PublicPhoto } from './PublicSections'
 import { ActionLink, Button } from '../ui/Button'
 import { Breadcrumb } from '../ui/Breadcrumb'
 import { InsuranceCard } from './InsuranceCard'
 import { useCompany } from '../../config/CompanyProvider'
 import type { ProductSlug } from '../../config/navigation'
-import { getInsurance } from '../../data/insurance'
+import { insuranceImages } from '../../data/publicImages'
 import { useApiData } from '../../hooks/useApiData'
 import { ApiError, api } from '../../services/api'
 import { EmptyState, ErrorState, LoadingState } from '../ui/States'
@@ -45,7 +45,7 @@ export function ProductDetail({ slug }: { slug: ProductSlug }) {
                 <ActionLink to={company.office.href} variant="secondary">{company.office.number}</ActionLink>
               </div>
             </div>
-            <MediaPlaceholder icon={getInsurance(slug).icon} className="aspect-[2.4] lg:aspect-[2]" />
+            <PublicPhoto image={insuranceImages[slug]} className="aspect-[2.4] lg:aspect-[2]" />
           </div>
         </div>
       </section>

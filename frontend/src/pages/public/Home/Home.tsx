@@ -1,16 +1,17 @@
-import { BriefcaseBusiness, ClipboardList, Handshake, Headset, House, MessageCircle, Search, ShieldCheck, Users } from 'lucide-react'
+import { ClipboardList, Handshake, Headset, MessageCircle, Search, ShieldCheck, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CatalogCards, usePublicCatalog } from '../../../components/public/PublicCatalog'
-import { Accordion, ActionBand, ContentCard, MediaPlaceholder } from '../../../components/public/PublicSections'
+import { Accordion, ActionBand, ContentCard, PublicPhoto } from '../../../components/public/PublicSections'
 import { ActionLink } from '../../../components/ui/Button'
 import { useCompany } from '../../../config/CompanyProvider'
 import { useApiData } from '../../../hooks/useApiData'
 import { api } from '../../../services/api'
 import { faqs } from '../../../data/faq'
+import { homeImage, individualsImage, professionalsImage } from '../../../data/publicImages'
 
 const audiences = [
-  { title: 'Solutions pour les particuliers', description: 'Découvrez les assurances pour votre véhicule, votre logement, votre santé et vos déplacements.', to: '/particuliers', icon: House, action: 'Espace particuliers' },
-  { title: 'Solutions pour les professionnels', description: 'Identifiez les solutions adaptées aux besoins de votre activité et de vos équipes.', to: '/professionnels', icon: BriefcaseBusiness, action: 'Espace professionnels' },
+  { title: 'Solutions pour les particuliers', description: 'Découvrez les assurances pour votre véhicule, votre logement, votre santé et vos déplacements.', to: '/particuliers', image: individualsImage, action: 'Espace particuliers' },
+  { title: 'Solutions pour les professionnels', description: 'Identifiez les solutions adaptées aux besoins de votre activité et de vos équipes.', to: '/professionnels', image: professionalsImage, action: 'Espace professionnels' },
 ]
 
 const benefits = [
@@ -44,7 +45,7 @@ export default function Home() {
               <ActionLink to="/assurances" variant="secondary">Découvrir nos assurances</ActionLink>
             </div>
           </div>
-          <MediaPlaceholder icon={Handshake} className="aspect-[1.9] lg:aspect-auto lg:h-[440px]" />
+          <PublicPhoto image={homeImage} className="aspect-[1.9] lg:aspect-auto lg:h-[440px]" priority="high" />
         </div>
       </section>
 
@@ -56,10 +57,10 @@ export default function Home() {
         <CatalogCards products={products} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" />
       </section>
 
-      {audiences.map(({ title, description, to, icon, action }, index) => (
+      {audiences.map(({ title, description, to, image, action }, index) => (
         <section className="border-y border-line bg-white" key={to}>
           <div className="site-container section-space grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
-            <MediaPlaceholder icon={icon} className={`aspect-[2.1] ${index === 1 ? 'lg:order-last' : ''}`} />
+            <PublicPhoto image={image} className={`aspect-[2.1] ${index === 1 ? 'lg:order-last' : ''}`} loading="lazy" />
             <div className="grid justify-items-start gap-4"><h2 className="section-title text-primary">{title}</h2><p className="leading-7 text-muted">{description}</p><ActionLink to={to} variant="secondary">{action}</ActionLink></div>
           </div>
         </section>

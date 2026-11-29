@@ -1,8 +1,8 @@
-import { House } from 'lucide-react'
-import { MediaPlaceholder, ActionBand } from '../../../components/public/PublicSections'
+import { ActionBand, PublicPhoto } from '../../../components/public/PublicSections'
 import { CatalogCards, usePublicCatalog } from '../../../components/public/PublicCatalog'
 import { ActionLink } from '../../../components/ui/Button'
 import { Breadcrumb } from '../../../components/ui/Breadcrumb'
+import { individualsImage } from '../../../data/publicImages'
 
 
 export default function Individuals() {
@@ -18,7 +18,7 @@ export default function Individuals() {
               <p className="leading-7 text-muted">Renseignez-vous sur les solutions liées à votre logement, vos véhicules, votre santé ou vos voyages.</p>
               <ActionLink to="/devis?profil=particulier">Demander un devis</ActionLink>
             </div>
-            <MediaPlaceholder icon={House} className="aspect-[2]" />
+            <PublicPhoto image={individualsImage} className="aspect-[2]" />
           </div>
         </div>
       </section>

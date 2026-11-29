@@ -1,7 +1,8 @@
-import { Handshake, HeartHandshake, Search, Target } from 'lucide-react'
-import { ActionBand, ContentCard, MediaPlaceholder, PageHeading } from '../../../components/public/PublicSections'
+import { HeartHandshake, Search, Target } from 'lucide-react'
+import { ActionBand, ContentCard, PageHeading, PublicPhoto } from '../../../components/public/PublicSections'
 import { ActionLink } from '../../../components/ui/Button'
 import { useCompany } from '../../../config/CompanyProvider'
+import { homeImage } from '../../../data/publicImages'
 
 const principles = [
   { title: 'Notre mission', icon: Target, copy: 'Écouter vos besoins pour vous aider à comparer les solutions d’assurance.' },
@@ -17,7 +18,7 @@ export default function About() {
       {company.publicAgency?.legalName && <p className="site-container mt-4 text-sm text-muted">{company.publicAgency.legalName}</p>}
 
       <section className="site-container section-space grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
-        <MediaPlaceholder icon={Handshake} className="aspect-[1.9]" />
+        <PublicPhoto image={homeImage} className="aspect-[1.9]" />
         <div className="grid justify-items-start gap-4">
           <h2 className="section-title text-primary">Notre rôle de courtier en assurances</h2>
           <p className="leading-7 text-muted">Nous vous aidons à identifier vos besoins et à comprendre les solutions des assureurs, de la première prise de contact à l’examen des conditions du contrat.</p>

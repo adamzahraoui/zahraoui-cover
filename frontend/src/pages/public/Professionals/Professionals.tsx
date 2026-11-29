@@ -1,9 +1,10 @@
-import { BriefcaseBusiness, Building2, CarFront, ClipboardCheck, Scale } from 'lucide-react'
+import { Building2, CarFront, ClipboardCheck, Scale } from 'lucide-react'
 import { usePublicCatalog } from '../../../components/public/PublicCatalog'
 import { Link } from 'react-router-dom'
-import { ActionBand, ContentCard, MediaPlaceholder } from '../../../components/public/PublicSections'
+import { ActionBand, ContentCard, PublicPhoto } from '../../../components/public/PublicSections'
 import { ActionLink } from '../../../components/ui/Button'
 import { Breadcrumb } from '../../../components/ui/Breadcrumb'
+import { professionalsImage } from '../../../data/publicImages'
 
 const offerings = [
   { title: 'Responsabilité civile professionnelle', to: '/assurances/responsabilite-civile', icon: Scale, copy: 'Explorez les possibilités de couverture liées à votre responsabilité.' },
@@ -25,7 +26,7 @@ export default function Professionals() {
               <p className="leading-7 text-muted">Présentez vos besoins professionnels à un courtier pour étudier les couvertures à envisager.</p>
               <ActionLink to="/devis?profil=professionnel">Demander un devis professionnel</ActionLink>
             </div>
-            <MediaPlaceholder icon={BriefcaseBusiness} className="aspect-[2]" />
+            <PublicPhoto image={professionalsImage} className="aspect-[2]" />
           </div>
         </div>
       </section>

@@ -2,18 +2,20 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ActionLink } from '../ui/Button'
 import { getInsurance } from '../../data/insurance'
+import { insuranceImages } from '../../data/publicImages'
 import type { ProductCard } from '../../types/api'
 
 export function InsuranceCard({ product, illustrated = false }: { product: ProductCard; illustrated?: boolean }) {
   const { slug, title: label, summary } = product
   const Icon = getInsurance(slug).icon
+  const { src, alt, position = '' } = insuranceImages[slug]
   const Heading = illustrated ? 'h2' : 'h3'
   const detailsLabel = illustrated ? 'Découvrir' : 'En savoir plus'
   return (
     <article className="panel flex flex-col overflow-hidden">
       {illustrated && (
-        <div className="hidden aspect-[2.65] place-items-center border-b border-line bg-surface-tint md:grid" aria-hidden="true">
-          <Icon size={46} strokeWidth={1.15} className="text-soft-blue" />
+        <div className="relative hidden aspect-[2.65] overflow-hidden border-b border-line bg-surface-tint md:block">
+          <img src={src} alt={alt} className={`absolute inset-0 size-full object-cover ${position}`} loading="lazy" decoding="async" />
         </div>
       )}
       <div className="flex flex-1 items-start gap-3 p-4 lg:p-6">
